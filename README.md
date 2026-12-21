@@ -110,36 +110,20 @@ Live at **[wwew.tech](https://wwew.tech)**.
 
 ## Architecture
 
-```
-         ┌──────────────────────────────────────────────────┐
-         │                  app/layout.tsx                  │
-         │             Base metadata & root shell           │
-         └──────────────────────────────────────────────────┘
-                                 │
-         ┌──────────────────────────────────────────────────┐
-         │              app/[locale]/layout.tsx             │
-         │  Metadata · JSON-LD · Viewport · Global fonts    │
-         └──────────────────────────────────────────────────┘
-                                 │
-              ┌──────────────────┼──────────────────┐
-              ▼                  ▼                  ▼
-        AppProvider       LenisProvider      FluidCursorWrapper
-        (i18n state)      (inertia scroll)   (deferred canvas)
-                                 │
-                                 ▼
-                     ┌──────────────────────┐
-                     │ app/[locale]/page.tsx│  ←  SSR hero skeleton & LCP tokens
-                     └──────────────────────┘
-                                 │
-                                 ▼
-                     ClientHomePage (hydrates)
-                                 │
-         ┌───────────────┬───────┴────────┬───────────────┐
-         ▼               ▼                ▼               ▼
-        Hero        Philosophy        StackGrid       ContactHub
-                        +             (Bento grid)    (Personal & Team)
-                   HolographicScene
-                  (Three.js + GLSL)
+```mermaid
+flowchart TD
+    Layout["app/layout.tsx<br/>Base metadata & root shell"] --> LocaleLayout["app/[locale]/layout.tsx<br/>Metadata · JSON-LD · Viewport · Global fonts"]
+    LocaleLayout --> AppProvider["AppProvider<br/>(i18n state)"]
+    LocaleLayout --> Lenis["LenisProvider<br/>(inertia scroll)"]
+    LocaleLayout --> Fluid["FluidCursorWrapper<br/>(deferred canvas)"]
+    AppProvider --> Page["app/[locale]/page.tsx<br/>SSR hero skeleton & LCP tokens"]
+    Lenis --> Page
+    Fluid --> Page
+    Page --> Client["ClientHomePage (hydrates)"]
+    Client --> Hero["Hero"]
+    Client --> Philosophy["Philosophy<br/>+ HolographicScene<br/>(Three.js + GLSL)"]
+    Client --> Stack["StackGrid<br/>(Bento grid)"]
+    Client --> Contact["ContactHub<br/>(Personal & Team)"]
 ```
 
 **Rendering strategy.** The hero is server-rendered as a skeleton for an instant LCP, then `ClientHomePage` hydrates on top of it. `FluidCursorWrapper` mounts a canvas deferred behind `requestIdleCallback`, and heavy below-the-fold components (`HolographicScene`, `StackGrid`) are dynamically imported.
